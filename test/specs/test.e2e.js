@@ -1,17 +1,37 @@
 import { browser, expect } from '@wdio/globals'
 import LoginPage from '../pageobjects/login.page.js'
 import SecurePage from '../pageobjects/secure.page.js'
-import ProductsPage from '../pageobjects/products.page.js'
 
-describe('My Login application', () => {
-    it('should login with valid credentials', async () => {
-        await LoginPage.open()
+const users = [
+    { username: 'standard_user', password: 'secret_sauce', isValid: true },
+    { username: 'standard_user', password: 'wrong_password', isValid: false, errorMessage: 'Epic sadface: Username and password do not match any user in this service' },
 
-        await LoginPage.login('standard_user', 'secret_sauce')
-        await expect(SecurePage.appLogo).toBeExisting()
-        await ProductsPage.item(4).click()
-        await expect(ProductsPage.header).toBeExisting()
-        await browser.pause(5000)
+    { username: 'locked_out_user', password: 'secret_sauce', isValid: false, errorMessage: 'Epic sadface: Sorry, this user has been locked out.' },
+    { username: 'locked_out_user', password: 'wrong_password', isValid: false, errorMessage: 'Epic sadface: Username and password do not match any user in this service' },
+
+    { username: 'problem_user', password: 'secret_sauce', isValid: true },
+    { username: 'problem_user', password: 'wrong_password', isValid: false, errorMessage: 'Epic sadface: Username and password do not match any user in this service' },
+
+    { username: 'performance_glitch_user', password: 'wrong_password', isValid: false, errorMessage: 'Epic sadface: Username and password do not match any user in this service' },
+
+    { username: 'error_user', password: 'secret_sauce', isValid: true },
+    { username: 'error_user', password: 'wrong_password', isValid: false, errorMessage: 'Epic sadface: Username and password do not match any user in this service' },
+
+    { username: 'visual_user', password: 'secret_sauce', isValid: true },
+    { username: 'visual_user', password: 'wrong_password', isValid: false, errorMessage: 'Epic sadface: Username and password do not match any user in this service' },
+]
+
+users.forEach(user => {
+    describe('My Login application', () => {
+        it('should login with valid credentials', async () => {
+            await LoginPage.open()
+            await LoginPage.login(user.username, user.password)
+            if (user.isValid) {
+                await expect(SecurePage.appLogo).toBeExisting()
+            } else {
+                await expect(LoginPage.errorMessage).toHaveText(user.errorMessage)
+            }
+        })
     })
 })
 
